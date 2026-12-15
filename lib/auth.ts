@@ -50,11 +50,19 @@ export const usuarioAtual = cache(async (): Promise<Usuario | null> => {
   return { email: user.email, nome: user.user_metadata?.nome ?? user.email };
 });
 
-/** Devolve true se o e-mail e a senha estiverem corretos. */
-export async function iniciarSessao(email: string, senha: string) {
+// Motivo da falha, para o login mostrar a mensagem certa: antes toda falha
+// (inclusive excesso de tentativas e queda de conexão) virava "senha incorreta".
+export type ResultadoLogin =
+  | { ok: true }
+  | { ok: false; motivo: "credenciais" | "limite" | "indisponivel" };
+
+export async function iniciarSessao(
+  email: string,
+  senha: string,
+): Promise<ResultadoLogin> {
   if (modoLocal) {
     const sessao = criarSessao(email, senha);
-    if (!sessao) return false;
+    if (!sessao) return { ok: false, motivo: "credenciais" };
     const cookieStore = await cookies();
     cookieStore.set(COOKIE_SESSAO_LOCAL, sessao.token, {
       httpOnly: true,
@@ -62,17 +70,39 @@ export async function iniciarSessao(email: string, senha: string) {
       path: "/",
       expires: new Date(sessao.expiraEm),
     });
-    return true;
+    return { ok: true };
   }
-  if (!supabaseConfigurado) return false;
+  if (!supabaseConfigurado) return { ok: false, motivo: "indisponivel" };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    // O Supabase só aceita e-mail: "admin" entra como "admin@sabrinehc.local".
-    email: email.includes("@") ? email : `${email}${DOMINIO_DOS_USUARIOS}`,
-    password: senha,
-  });
-  return !error;
+  let erro: { code?: string; status?: number; name?: string } | null;
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      // O Supabase só aceita e-mail: "admin" entra como "admin@sabrinehc.local".
+      email: email.includes("@") ? email : `${email}${DOMINIO_DOS_USUARIOS}`,
+      password: senha,
+    });
+    erro = error;
+  } catch (e) {
+    erro = { name: e instanceof Error ? e.name : "erro" };
+  }
+  if (!erro) return { ok: true };
+
+  // Fica no log do servidor (Vercel > Logs) para investigar falhas. Sem
+  // usuário nem senha: só o código que o Supabase devolveu.
+  console.error("[login] falhou:", erro.code ?? erro.name, erro.status ?? "");
+
+  if (erro.code === "over_request_rate_limit" || erro.status === 429) {
+    return { ok: false, motivo: "limite" };
+  }
+  if (
+    erro.code === "invalid_credentials" ||
+    erro.code === "email_not_confirmed" ||
+    erro.status === 400
+  ) {
+    return { ok: false, motivo: "credenciais" };
+  }
+  return { ok: false, motivo: "indisponivel" };
 }
 
 export async function encerrarSessao() {
@@ -85,6 +115,9 @@ export async function encerrarSessao() {
   }
   if (!supabaseConfigurado) return;
 
+  // scope "local": encerra só a sessão deste aparelho. O padrão do Supabase
+  // ("global") desconecta o login em todos os aparelhos, e como os logins
+  // são compartilhados (enfermagem, médicos), um "Sair" derrubava todo mundo.
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 }

@@ -46,6 +46,14 @@ export async function proxy(request: NextRequest) {
 
   const naTelaDeLogin = request.nextUrl.pathname === "/";
 
+  // Envio de uma ação (botão Entrar, Sair, Enviar...) não é redirecionado:
+  // o navegador esperava a resposta da ação e mostrava um erro genérico.
+  // Cada ação confere o login por conta própria e responde "Sua sessão
+  // expirou" (ou, no login, simplesmente entra de novo).
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return response;
+  }
+
   if (!logado && !naTelaDeLogin) {
     return redirecionar(request, response, "/");
   }
