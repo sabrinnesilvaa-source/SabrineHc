@@ -37,7 +37,6 @@ async function DocumentosDaCategoria({ params }: Props) {
       link: `/documentos/${c.slug}`,
       interno: true,
     }));
-  const pai = categoria.pai && CATEGORIAS.find((c) => c.slug === categoria.pai);
   const paginas = (categoria.paginas ?? []).map((pagina) => ({
     id: pagina.href,
     titulo: pagina.titulo,

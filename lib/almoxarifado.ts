@@ -7,6 +7,11 @@ import { createClient } from "./supabase/server";
 // banco local (lib/local/banco.ts) quando não está. O saldo nunca é
 // gravado: é a soma dos movimentos de cada item.
 
+// Almoxarifado desativado: a página redireciona e as ações recusam.
+// Para reativar, mude para true e tire o "foraDoMenu" do item em
+// lib/navegacao.ts.
+export const ALMOXARIFADO_ATIVO = false;
+
 export type Item = {
   id: string;
   codigo: string;

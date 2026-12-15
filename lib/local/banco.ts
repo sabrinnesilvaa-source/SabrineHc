@@ -1,7 +1,7 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 
 // Banco local (SQLite) para testar o site sem o Supabase.
 // O arquivo local/banco.db é criado sozinho na primeira execução, com os
@@ -36,6 +36,12 @@ const global = globalThis as { bancoLocal?: DatabaseSync };
 export function banco() {
   if (global.bancoLocal) return global.bancoLocal;
 
+  // O node:sqlite só é carregado aqui, quando o banco local é usado. Com um
+  // import no topo ele seria carregado em todo o site publicado (este
+  // arquivo entra no proxy.ts) e derrubaria tudo num Node sem esse módulo.
+  const { DatabaseSync } = process.getBuiltinModule(
+    "node:sqlite",
+  ) as typeof import("node:sqlite");
   const db = new DatabaseSync(path.join(PASTA, "banco.db"));
   db.exec(`
     create table if not exists usuarios (
