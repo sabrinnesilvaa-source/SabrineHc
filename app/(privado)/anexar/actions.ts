@@ -51,6 +51,8 @@ async function exigirAdmin() {
 }
 
 export async function listarParaEditor(): Promise<DocumentoAdmin[]> {
+  // Está num arquivo "use server": pode virar endpoint, então confere o admin.
+  await exigirAdmin();
   if (modoLocal) {
     return listarTodosDocumentosLocais().map((d) => ({
       id: String(d.id),
