@@ -53,14 +53,14 @@ export const CATEGORIAS: Categoria[] = [
   },
   {
     slug: "check-list-e-termos",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Check list e termos",
     descricao: "Check lists e termos institucionais",
     icone: FileCheck,
   },
   {
     slug: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Transição",
     descricao: "Documentos de transição de cuidado",
     icone: ArrowLeftRight,
@@ -77,7 +77,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-dimensionamento-de-pessoas",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Dimensionamento de pessoas",
     descricao: "Transição · Dimensionamento de pessoas",
     icone: ArrowLeftRight,
@@ -85,7 +85,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-enfermagem",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Enfermagem",
     descricao: "Transição · Enfermagem",
     icone: ArrowLeftRight,
@@ -93,7 +93,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-hotelaria",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Hotelaria",
     descricao: "Transição · Hotelaria",
     icone: ArrowLeftRight,
@@ -101,7 +101,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-inventario",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Patrimônio e inventário físico",
     descricao: "Transição · Patrimônio e inventário físico",
     icone: ArrowLeftRight,
@@ -109,7 +109,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-passagem-de-plantao",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Passagem de plantão",
     descricao: "Transição · Passagem de plantão",
     icone: ArrowLeftRight,
@@ -117,7 +117,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-estoque",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Estoque",
     descricao: "Transição · Estoque",
     icone: ArrowLeftRight,
@@ -125,7 +125,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-engenharia-clinica",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "Engenharia clínica",
     descricao: "Transição · Engenharia clínica",
     icone: ArrowLeftRight,
@@ -133,7 +133,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-ti",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "TI",
     descricao: "Transição · TI",
     icone: ArrowLeftRight,
@@ -141,7 +141,7 @@ export const CATEGORIAS: Categoria[] = [
   {
     slug: "transicao-sadt",
     pai: "transicao",
-    perfis: ["medicos", "enfermagem"],
+    perfis: ["enfermagem"],
     titulo: "SADT",
     descricao: "Transição · SADT",
     icone: ArrowLeftRight,
