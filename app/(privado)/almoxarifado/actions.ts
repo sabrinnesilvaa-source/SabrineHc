@@ -2,6 +2,7 @@
 
 import { podeEditar, usuarioAtual } from "@/lib/auth";
 import {
+  ALMOXARIFADO_ATIVO,
   apagarItem,
   carregarAlmoxarifado,
   gravarItem,
@@ -23,11 +24,16 @@ export type Resultado =
 
 const maiusculo = (texto: unknown) => String(texto ?? "").trim().toUpperCase();
 const numero = (valor: unknown) => Number(String(valor ?? "").replace(",", "."));
-const hoje = () => new Date().toISOString().slice(0, 10);
+// Data de hoje no horário de Brasília (em UTC, depois das 21h já seria amanhã).
+const hoje = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+
+const DESATIVADO: Resultado = { ok: false, erro: "O almoxarifado está desativado." };
 
 async function executar(
   acao: (autor: { nome: string; email: string }) => Promise<string | void>,
 ): Promise<Resultado> {
+  if (!ALMOXARIFADO_ATIVO) return DESATIVADO;
   const usuario = await usuarioAtual();
   if (!usuario) return { ok: false, erro: "Sua sessão expirou. Entre de novo." };
   if (!podeEditar(usuario)) return { ok: false, erro: "Seu usuário só pode consultar." };
@@ -61,6 +67,7 @@ function limparItem(d: Partial<DadosItem>): DadosItem | string {
 
 // Só leitura: liberado para todos que estão logados.
 export async function recarregar(): Promise<Resultado> {
+  if (!ALMOXARIFADO_ATIVO) return DESATIVADO;
   if (!(await usuarioAtual())) return { ok: false, erro: "Sua sessão expirou. Entre de novo." };
   const dados = await carregarAlmoxarifado();
   if (!dados) return { ok: false, erro: "Não foi possível consultar o almoxarifado." };

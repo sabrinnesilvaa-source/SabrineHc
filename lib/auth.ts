@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { apagarSessao, criarSessao, usuarioDaSessao } from "./local/banco";
 import { modoLocal, supabaseConfigurado } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -29,7 +30,9 @@ export const podeEditar = (usuario: Usuario | null) =>
 
 export const ehAdmin = (usuario: Usuario | null) => perfilDe(usuario) === "admin";
 
-export async function usuarioAtual(): Promise<Usuario | null> {
+// cache(): layout e página pedem o usuário na mesma requisição; assim a
+// sessão é conferida no Supabase uma vez só por requisição.
+export const usuarioAtual = cache(async (): Promise<Usuario | null> => {
   if (modoLocal) {
     const cookieStore = await cookies();
     return usuarioDaSessao(cookieStore.get(COOKIE_SESSAO_LOCAL)?.value);
@@ -45,7 +48,7 @@ export async function usuarioAtual(): Promise<Usuario | null> {
   } = await supabase.auth.getUser();
   if (!user?.email) return null;
   return { email: user.email, nome: user.user_metadata?.nome ?? user.email };
-}
+});
 
 /** Devolve true se o e-mail e a senha estiverem corretos. */
 export async function iniciarSessao(email: string, senha: string) {

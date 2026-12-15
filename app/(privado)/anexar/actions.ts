@@ -166,14 +166,29 @@ export async function removerDocumento(id: string): Promise<Resultado> {
       }
       return;
     }
+    // Apaga primeiro o arquivo e só depois o registro: se o armazenamento
+    // falhar, nada é removido e o erro aparece, em vez de sobrar um arquivo
+    // órfão no bucket sem ninguém saber.
     const supabase = await createClient();
-    const { data, error } = await supabase
+    const { data: documento, error: erroBusca } = await supabase
+      .from("documentos")
+      .select("caminho")
+      .eq("id", id)
+      .single();
+    if (erroBusca) throw new Error(erroBusca.message);
+    const { error: erroArquivo } = await supabase.storage
+      .from(BUCKET)
+      .remove([documento.caminho]);
+    if (erroArquivo) {
+      throw new Error(`Não foi possível apagar o arquivo: ${erroArquivo.message}`);
+    }
+    // .single() falha se nenhuma linha foi apagada (ex.: bloqueio do RLS).
+    const { error } = await supabase
       .from("documentos")
       .delete()
       .eq("id", id)
-      .select("caminho")
+      .select("id")
       .single();
     if (error) throw new Error(error.message);
-    await supabase.storage.from(BUCKET).remove([data.caminho]);
   });
 }
