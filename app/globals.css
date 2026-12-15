@@ -9,6 +9,22 @@ body {
   background: var(--color-slate-50);
   color: var(--color-slate-900);
   font-family: var(--font-plex-sans), Arial, Helvetica, sans-serif;
+  /* Site inteiro em maiúsculas (só na exibição; os dados não mudam).
+     Campos de digitação ficam como digitados, por causa de login e senha. */
+  text-transform: uppercase;
+}
+
+@layer base {
+  button,
+  select,
+  option {
+    text-transform: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    text-transform: uppercase;
+  }
 }
 
 /* Fundo quadriculado suave da tela de login. */

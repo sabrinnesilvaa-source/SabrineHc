@@ -19,5 +19,6 @@ async function Permissao({ children }: { children: React.ReactNode }) {
   await connection(); // depende de quem está logado
   const perfil = perfilDe(await usuarioAtual());
   if (!podeVerCategoria(perfil, "guia-de-medicamentos")) redirect("/menu");
-  return children;
+  // Doses e unidades (mL, mcg, mEq) mantêm a grafia original, por segurança.
+  return <div className="contents normal-case">{children}</div>;
 }
